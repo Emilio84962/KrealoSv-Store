@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+
+model User{
+  user_id                  BigInt    @id @default(autoincrement())
+  user_name                String    @db.VarChar(255) @unique
+  email                    String    @db.VarChar(150) @unique
+  password                 String    @db.VarChar(20) 
+  created_at          DateTime       @default(now()) @db.DateTime(6)
+  updated_at          DateTime       @updatedAt @db.DateTime(6)
+  deleted_at          DateTime        @db.DateTime(6)             
+}
+
+model Profile{
+  profile_id                 BigInt    @id @default(autoincrement())
+  users_id                   BigInt
+  name                       String     @db.VarChar(100)
+  phone                      String?     @db.VarChar(20)
+  birth_date                 DateTime?
+  created_at                 DateTime       @default(now()) @db.DateTime(6)
+  updated_at                 DateTime       @updatedAt @db.DateTime(6)
+  deleted_at                 DateTime        @db.DateTime(6)
+
+}
+
+
+model Address {
+  address_id                BigInt      @id @default(autoincrement())
+  user_id                   BigInt
+  city                      String      @db.VarChar(100)
+  state                     String?      @db.VarChar(100)
+  created_at                DateTime       @default(now()) @db.DateTime(6)
+  updated_at                DateTime       @updatedAt @db.DateTime(6)
+  deleted_at                DateTime        @db.DateTime(6)
+}
+
+model Order {
+  order_id                 BigInt         @id @default(autoincrement())
+  user_id                  BigInt
+  address_id               BigInt
+  status                   Status
+  total_amount             Decimal        @db.Decimal(10,2)  
+  created_at               DateTime       @default(now()) @db.DateTime(6)
+  updated_at               DateTime       @updatedAt @db.DateTime(6)
+  deleted_at               DateTime        @db.DateTime(6)
+}
+
+
+enum Status {
+  pending
+  paid
+  shipped
+  delivered
+  cancelled
+
+}
+
+model Payments{
+  payment_id                  BigInt          @id @default(autoincrement())
+  order_id                    BigInt
+  method                      Methods
+  status                      StatusP
+  amount                      Decimal         @db.Decimal(10,2)
+  created_at                  DateTime       @default(now()) @db.DateTime(6)
+  updated_at                  DateTime       @updatedAt @db.DateTime(6)
+  deleted_at                  DateTime        @db.DateTime(6)
+}
+
+enum StatusP{
+  pending
+  completed
+  failed
+}
+
+enum Methods{
+  card
+  paypal
+  bank
+  transfer
+
+}
+
+model OrderItem{
+  order_item_id           BigInt              @id @default(autoincrement())
+  order_id                BigInt              
+  product_id              BigInt
+  quantity                Int
+  price                   Decimal             @db.Decimal(10,2)
+  created_at              DateTime       @default(now()) @db.DateTime(6)
+  updated_at              DateTime       @updatedAt @db.DateTime(6)
+  deleted_at              DateTime        @db.DateTime(6)
+
+}
+
+model Cart{
+  cart_id                 BigInt              @id @default(autoincrement())
+  user_id                 BigInt
+  created_at          DateTime       @default(now()) @db.DateTime(6)
+  updated_at          DateTime       @updatedAt @db.DateTime(6)
+  deleted_at          DateTime        @db.DateTime(6)
+}
+
+model CartItem{
+  cart_item_id            BigInt            @id @default(autoincrement())
+  cart_id                 BigInt
+  product_id              BigInt
+  quantity                Int
+  created_at          DateTime       @default(now()) @db.DateTime(6)
+  updated_at          DateTime       @updatedAt @db.DateTime(6)
+  deleted_at          DateTime        @db.DateTime(6)
+}
+model Product {
+  product_id              BigInt                @id @default(autoincrement())
+  name                    String                @db.VarChar(150)
+  description             String?                @db.Text
+  price                   Decimal               @db.Decimal(10,2)
+  stock                   Int  
+  category_id             BigInt 
+  created_at              DateTime       @default(now()) @db.DateTime(6)
+  updated_at              DateTime       @updatedAt @db.DateTime(6)
+  deleted_at              DateTime        @db.DateTime(6)                 
+}
+
+model Category{
+  category_id             BigInt                  @id @default(autoincrement())
+  name                    String                  @db.VarChar(100)
+  description             String                  @db.Text
+  created_at              DateTime       @default(now()) @db.DateTime(6)
+  updated_at              DateTime       @updatedAt @db.DateTime(6)
+  deleted_at              DateTime        @db.DateTime(6)
+}
+
+
+
+
+
+
